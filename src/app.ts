@@ -1,0 +1,31 @@
+import cors from 'cors';
+import express from 'express';
+import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
+import mongoose from 'mongoose';
+import swaggerUi from 'swagger-ui-express';
+import { env } from './config/env.js';
+import { errorHandler, notFoundHandler, sendSuccess } from './common/http.js';
+import authRoutes from './modules/auth/auth.routes.js';
+import userRoutes from './modules/users/user.routes.js';
+import dutyScheduleRoutes from './modules/duty-schedules/dutySchedule.routes.js';
+
+export const app = express();
+app.use(helmet());
+app.use(cors({ origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',').map((origin) => origin.trim()) }));
+app.use(express.json({ limit: '1mb' }));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true }));
+const healthCheck = (_req: express.Request, res: express.Response) => {
+  const database = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+  return sendSuccess(res, { status: 'ok', database }, 'DutyHub API is running');
+};
+app.get('/', healthCheck);
+app.get('/health', healthCheck);
+app.get('/api', (_req, res) => sendSuccess(res, { name: 'DutyHub API' }, 'DutyHub API is running'));
+app.get('/api/health', healthCheck);
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/duty-schedules', dutyScheduleRoutes);
+app.use('/docs', swaggerUi.serve, swaggerUi.setup({ openapi: '3.0.3', info: { title: 'DutyHub API', version: '1.0.0' }, paths: {} }));
+app.use(notFoundHandler);
+app.use(errorHandler);

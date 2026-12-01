@@ -1,0 +1,34 @@
+openapi: 3.0.3
+info:
+  title: DutyHub API
+  version: 1.0.0
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /auth/login:
+    post:
+      summary: Login
+  /auth/me:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Current user
+  /users:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List users (HR)
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create user (HR)
+  /duty-schedules:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List duty schedules
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create duty schedule (HR)
